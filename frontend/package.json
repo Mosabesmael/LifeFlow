@@ -1,0 +1,22 @@
+{
+  "name": "lifeflow-frontend",
+  "private": true,
+  "workspaces": ["apps/*", "packages/*"],
+  "dependencies": { "react": "19.3.0", "react-dom": "19.3.0" },
+  "overrides": {
+    "react": "$react",
+    "react-dom": "$react-dom",
+    "react-native-gesture-handler": "~3.3.0",
+    "react-native-reanimated": "4.7.1",
+    "react-native-worklets": "0.13.0",
+    "@expo/fingerprint": { "minimatch": "11.0.1" }
+  },
+  "engines": { "node": ">=22.13" },
+  "scripts": {
+    "dev:web": "npm run dev -w @lifeflow/web",
+    "dev:mobile": "npm run start -w @lifeflow/mobile",
+    "build:web": "npm run build -w @lifeflow/web",
+    "check": "npm run check -w @lifeflow/web && npm run check -w @lifeflow/mobile",
+    "test": "npm run test -w @lifeflow/web"
+  }
+}

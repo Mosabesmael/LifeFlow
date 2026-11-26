@@ -1,0 +1,24 @@
+.islamic-page { gap: 1rem; }
+.islamic-page .section-intro { margin-block-end: .35rem; }
+.islamic-grid { display: grid; grid-template-columns: minmax(0, 2fr) minmax(0, 1fr); gap: 1rem; }
+.islamic-panel { padding: clamp(1rem, 2vw, 1.4rem); min-inline-size: 0; }
+.islamic-panel h2 { display: flex; align-items: center; gap: .55rem; }
+.islamic-panel summary { cursor: pointer; font-weight: 650; }
+.islamic-panel summary:focus-visible { outline: 2px solid var(--primary); outline-offset: .3rem; }
+.islamic-date, .islamic-links, .islamic-toolbar { display: flex; flex-wrap: wrap; align-items: center; gap: .6rem; }
+.islamic-date { align-items: end; }
+.islamic-toolbar { justify-content: space-between; }
+.islamic-fieldset { min-inline-size: 0; border: 1px solid var(--line, var(--border, #cbd8cf)); border-radius: .75rem; margin: 0; padding: .6rem .85rem; }
+.islamic-fieldset legend { padding-inline: .4rem; font-weight: 600; }
+.islamic-prayer { display: flex; justify-content: space-between; gap: .75rem; align-items: center; padding-block: .5rem; }
+.islamic-prayer + .islamic-prayer { border-block-start: 1px solid var(--line, var(--border, #cbd8cf)); }
+.islamic-prayer time { font-variant-numeric: tabular-nums; unicode-bidi: isolate; }
+.islamic-muted { color: var(--muted); }
+.islamic-metric { font-size: 1.5rem; line-height: 1.4; }
+.islamic-details, .islamic-goal, .islamic-dhikr + .islamic-dhikr { padding-block-start: .9rem; }
+.islamic-goal, .islamic-dhikr + .islamic-dhikr { border-block-start: 1px solid var(--line, var(--border, #cbd8cf)); }
+.islamic-dhikr > [lang='ar'] { text-align: start; font-size: 1.3rem; line-height: 1.9; }
+.islamic-links { column-gap: .9rem; }
+@media (max-width: 700px) {
+  .islamic-grid { grid-template-columns: minmax(0, 1fr); }
+}

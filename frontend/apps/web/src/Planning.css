@@ -1,0 +1,57 @@
+.calendar-controls { margin-block-end: 1rem; }
+.calendar-controls .filter-row { align-items: end; }
+.calendar-grid { display: grid; gap: .75rem; }
+.calendar-week, .calendar-month { grid-template-columns: repeat(auto-fit, minmax(min(100%, 12rem), 1fr)); }
+.calendar-day { min-width: 0; }
+.calendar-day ul { margin: .7rem 0; list-style: none; display: grid; gap: .35rem; padding: 0; }
+.calendar-entry { display: grid; gap: .2rem; text-align: start; width: 100%; padding: .65rem .8rem; border-radius: .65rem; background: var(--soft); color: var(--ink); overflow-wrap: anywhere; }
+.calendar-entry:hover { outline: 1px solid var(--primary); }
+.calendar-entry small { color: var(--muted); }
+.calendar-entry .danger { color: var(--danger); }
+.prayer-overlay { display: flex; align-items: center; gap: .35rem; margin-block-start: .3rem; color: var(--muted); font-size: .9rem; }
+.planning-panels { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 19rem), 1fr)); gap: .85rem; margin-block: .75rem 1rem; align-items: start; }
+.planning-panels:empty { display: none; }
+.calendar-subsection { margin-block-start: .8rem; }
+.task-checklist-row { display: grid; grid-template-columns: auto 1fr auto; align-items: center; gap: .5rem; }
+.task-checklist-row input[type=checkbox] { width: 1.08rem; height: 1.08rem; accent-color: var(--primary); }
+.quick-types { position: relative; padding: .42rem .65rem; margin: 0; }
+.quick-types[open] summary { margin: 0; }
+.quick-types-panel { position: absolute; z-index: 5; inset-inline-end: 0; margin-block-start: .5rem; width: max-content; max-width: calc(100vw - 2rem); display: grid; padding: .65rem; gap: .2rem; }
+.quick-types-panel a { padding: .45rem .6rem; border-radius: .35rem; }
+.quick-types-panel a:hover { background: var(--soft); }
+.task-board { display: grid; gap: .65rem; grid-template-columns: repeat(auto-fit, minmax(min(100%, 15rem), 1fr)); }
+.task-board > div { min-width: 0; padding: .7rem; border: 1px solid var(--border); border-radius: .7rem; }
+.task-board .task-row { flex-wrap: wrap; }
+.sidebar { gap: min(4vh, 2.4rem); }
+.workspace .today-intro { background: transparent; border: 0; padding: 0; align-items: end; }
+.today-intro h1 { color: var(--primary); }
+.today-overview { display: grid; gap: 1.05rem; margin-block-end: 1.25rem; }
+.today-overview .today-message { background: #174c43; color: #f7f9f2; border-color: transparent; padding: clamp(1.15rem, 3vw, 2rem); border-radius: 1.2rem; }
+.today-message p { font-size: clamp(1.15rem, 2.5vw, 1.65rem); line-height: 1.5; }
+.today-message .icon-button:hover { background: #ffffff24; }
+.today-message :focus-visible { outline-color: #fff; }
+.today-metrics, .today-spaces { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: .7rem; }
+.today-metric, .today-space { display: grid; gap: .5rem; align-content: start; color: var(--primary); }
+.today-metric strong { font-size: clamp(1.65rem, 4vw, 2.65rem); line-height: 1.1; }
+.today-metric span, .today-prayers small { color: var(--muted); }
+.today-space { text-decoration: none; overflow-wrap: anywhere; }
+.today-space strong { color: var(--ink); }
+.today-space:hover { background: var(--soft); }
+.today-prayers ul { display: flex; flex-wrap: wrap; gap: .55rem; }
+.today-prayers li { flex: 1 0 5rem; display: grid; text-align: center; background: var(--soft); border-radius: .7rem; padding: .6rem; }
+.today-tasks .task-list { display: grid; gap: .55rem; }
+.today-tasks .task-row { padding: .45rem .65rem; border: 0; border-inline-start: 3px solid var(--primary); border-radius: .65rem; background: var(--soft); }
+.calendar-week { grid-template-columns: repeat(7, minmax(0, 1fr)); }
+.calendar-week .calendar-day { padding: .65rem; }
+.calendar-week .calendar-day h2 { font-size: .9rem; }
+.calendar-week .calendar-day:nth-child(even) .calendar-entry { background: color-mix(in srgb, #9a85bc 20%, var(--paper)); }
+.space-card { border-radius: 1.15rem; }
+@media (max-width: 760px) {
+  .calendar-week, .calendar-month { grid-template-columns: repeat(auto-fit, minmax(min(100%, 10rem), 1fr)); }
+  .topbar { flex-wrap: wrap; }
+}
+@media (max-width: 480px) {
+  .today-spaces { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .today-metric { padding: .7rem; }
+  .today-metric span { font-size: .8rem; }
+}

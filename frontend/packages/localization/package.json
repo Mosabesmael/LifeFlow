@@ -1,0 +1,7 @@
+{
+  "name": "@lifeflow/localization",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "exports": { ".": "./src/index.ts", "./library": "./src/library.ts", "./planning": "./src/planning.ts" }
+}

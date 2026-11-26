@@ -1,0 +1,20 @@
+.library-page { display: grid; gap: 1rem; }
+.library-tabs, .library-actions { display: flex; align-items: center; flex-wrap: wrap; gap: .55rem; }
+.library-tabs a, .library-anchor { display: inline-flex; align-items: center; gap: .4rem; padding: .55rem .8rem; border-radius: .6rem; }
+.library-tabs a[aria-current] { text-decoration: underline; font-weight: 700; }
+.library-panel { overflow-wrap: anywhere; }
+.library-panel .filter-row { flex-wrap: wrap; }
+.library-entry { display: grid; gap: .6rem; padding: 1rem; border-block-start: 1px solid var(--border); }
+.library-entry h3, .library-entry p, .library-markdown h4 { margin: 0; }
+.library-markdown { display: grid; gap: .4rem; }
+.library-markdown ul { margin-block: .2rem; }
+.library-markdown pre { overflow: auto; margin-block: .2rem; text-align: start; }
+.library-plain { white-space: pre-wrap; }
+.library-meta { padding-inline: .1rem; color: var(--muted); }
+.library-panel > .library-meta, .library-panel > h3, .library-panel > .library-actions { margin-inline: 1rem; }
+.library-results { list-style: none; margin: .75rem 1rem; padding: 0; display: grid; gap: .5rem; }
+.library-results a { display: flex; justify-content: space-between; gap: .5rem; padding: .7rem 0; border-block-end: 1px solid var(--border); }
+.library-check { display: inline-flex; align-items: center; gap: .35rem; }
+.library-editor { display: grid; gap: .45rem; padding: 1rem; }
+.library-editor textarea { resize: vertical; min-block-size: 12rem; }
+.library-preview { inline-size: 100%; min-block-size: 25rem; border: 1px solid var(--border); }

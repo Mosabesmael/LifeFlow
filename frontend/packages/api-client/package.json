@@ -1,0 +1,16 @@
+{
+  "name": "@lifeflow/api-client",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts",
+    "./islamic": "./src/islamic.ts",
+    "./library": "./src/library.ts",
+    "./productivity": "./src/productivity.ts",
+    "./planning": "./src/planning.ts"
+  },
+  "dependencies": {
+    "@lifeflow/shared-types": "*"
+  }
+}

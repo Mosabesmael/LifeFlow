@@ -1,0 +1,14 @@
+services:
+  sql:
+    image: mcr.microsoft.com/mssql/server:2022-latest
+    environment:
+      ACCEPT_EULA: "Y"
+      MSSQL_PID: Developer
+      MSSQL_SA_PASSWORD: ${LIFEFLOW_SQL_PASSWORD:?Set LIFEFLOW_SQL_PASSWORD in .env}
+    ports:
+      - "127.0.0.1:1433:1433"
+    volumes:
+      - lifeflow-sql:/var/opt/mssql
+
+volumes:
+  lifeflow-sql:

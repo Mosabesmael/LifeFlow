@@ -1,0 +1,15 @@
+{
+  "expo": {
+    "name": "LifeFlow",
+    "slug": "lifeflow",
+    "scheme": "lifeflow",
+    "version": "0.1.0",
+    "orientation": "portrait",
+    "userInterfaceStyle": "automatic",
+    "platforms": ["android", "ios", "web"],
+    "plugins": ["expo-router", "expo-secure-store", "expo-notifications"],
+    "android": { "package": "app.lifeflow.mobile" },
+    "ios": { "bundleIdentifier": "app.lifeflow.mobile" },
+    "web": { "bundler": "metro", "output": "single" }
+  }
+}

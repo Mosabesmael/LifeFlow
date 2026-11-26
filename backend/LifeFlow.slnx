@@ -1,0 +1,13 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/LifeFlow.Domain/LifeFlow.Domain.csproj" />
+    <Project Path="src/LifeFlow.Application/LifeFlow.Application.csproj" />
+    <Project Path="src/LifeFlow.Infrastructure/LifeFlow.Infrastructure.csproj" />
+    <Project Path="src/LifeFlow.API/LifeFlow.API.csproj" />
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/LifeFlow.Domain.Tests/LifeFlow.Domain.Tests.csproj" />
+    <Project Path="tests/LifeFlow.Application.Tests/LifeFlow.Application.Tests.csproj" />
+    <Project Path="tests/LifeFlow.IntegrationTests/LifeFlow.IntegrationTests.csproj" />
+  </Folder>
+</Solution>
