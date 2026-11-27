@@ -1,0 +1,11 @@
+{
+  "id": "/",
+  "name": "LifeFlow",
+  "short_name": "LifeFlow",
+  "start_url": "/today",
+  "scope": "/",
+  "display": "standalone",
+  "background_color": "#f2f5fc",
+  "theme_color": "#414fae",
+  "icons": [{ "src": "/lifeflow.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any" }]
+}

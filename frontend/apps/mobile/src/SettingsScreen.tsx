@@ -5,6 +5,7 @@ import { useTranslation } from 'react-i18next'
 import { weekDays } from '@lifeflow/localization'
 import type { Preferences, Profile } from '@lifeflow/shared-types'
 import { api } from './api'
+import { AccountDataCard } from './AccountDataCard'
 import { Busy, Button, Card, Choices, Field, Label, Notice, Screen, SessionExit, Toggle, styles } from './ui'
 
 export function SettingsScreen() {
@@ -30,6 +31,7 @@ export function SettingsScreen() {
     {profile.data && <ProfileCard profile={profile.data} />}
     {settings.data && <PreferencesCard input={settings.data} />}
     <PasswordCard />
+    <AccountDataCard />
     <Card>
       <Label kind="heading">{t('devices')}</Label>
       {devices.isPending && <Busy />}

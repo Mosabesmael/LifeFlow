@@ -36,7 +36,8 @@ if (builder.Environment.IsProduction() && (origins.Length == 0 ||
     origins.Any(origin => !Uri.TryCreate(origin, UriKind.Absolute, out var parsed) || parsed.Scheme != "https")))
     throw new InvalidOperationException("Configure the allowed HTTPS web origins in production.");
 builder.Services.AddSingleton(new WebOrigins(origins));
-builder.Services.AddSingleton(new WorkspaceOptions(Math.Clamp(builder.Configuration.GetValue("Workspace:MaxSpaceDepth", 4), 1, 12)));
+builder.Services.AddSingleton(new WorkspaceOptions(Math.Clamp(builder.Configuration.GetValue("Workspace:MaxSpaceDepth", 4), 1, 12),
+    builder.Configuration.GetValue("Workspace:SyncEpoch", Guid.Empty)));
 builder.Services.AddInfrastructure(builder.Configuration, auth, email, signingKey);
 builder.Services.AddPlanning(builder.Configuration, builder.Environment);
 builder.Services.AddLibrary(builder.Configuration, builder.Environment);
@@ -46,7 +47,8 @@ builder.Services.AddHttpContextAccessor();
 builder.Services.AddScoped<ICurrentUser, HttpCurrentUser>();
 builder.Services.AddAuthorization();
 builder.Services.AddCors(cors => cors.AddDefaultPolicy(policy => policy.WithOrigins(origins)
-    .WithHeaders("Authorization", "Content-Type", "X-LifeFlow-Client", "X-LifeFlow-Journal").WithMethods("GET", "POST", "PUT", "DELETE").AllowCredentials()));
+    .WithHeaders("Authorization", "Content-Type", "X-LifeFlow-Client", "X-LifeFlow-Journal")
+    .WithMethods("GET", "POST", "PUT", "DELETE").AllowCredentials()));
 builder.Services.AddRateLimiter(options =>
 {
     options.RejectionStatusCode = 429;
@@ -83,10 +85,12 @@ app.UseRateLimiter();
 if (app.Environment.IsDevelopment()) app.MapOpenApi();
 app.MapHealthChecks("/health/live");
 app.MapGet("/health/ready", async (LifeFlowDbContext db, CancellationToken ct) =>
-    await db.Database.CanConnectAsync(ct) ? Results.Ok() : Results.StatusCode(503));
+    await db.Database.CanConnectAsync(ct) && !(await db.Database.GetPendingMigrationsAsync(ct)).Any()
+        ? Results.Ok() : Results.StatusCode(503));
 var api = app.MapGroup("/api/v1");
 api.MapAccountEndpoints();
 api.MapWorkspaceEndpoints();
+api.MapSyncEndpoints();
 api.MapPlanningEndpoints();
 api.MapLibraryEndpoints();
 api.MapJournalEndpoints();

@@ -90,6 +90,8 @@ public sealed class WorkspaceStore(LifeFlowDbContext db, ReminderPlanner reminde
 
     public async Task<T> Write<T>(Func<Task<T>> change, CancellationToken ct)
     {
+        if (db.Database.CurrentTransaction is not null) return await change();
+
         // Serializable reads keep concurrent changes from creating cyclic or invalid relationships.
         await using var transaction = await db.Database.BeginTransactionAsync(IsolationLevel.Serializable, ct);
         var result = await change();

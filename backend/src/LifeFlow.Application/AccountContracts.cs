@@ -9,7 +9,8 @@ public sealed class AccountValidation(IReadOnlyDictionary<string, string[]> erro
 
 public sealed record Registration(string Email, string Password, string DisplayName, string Language = "en", string TimeZone = "UTC");
 public sealed record SignIn(string Email, string Password, string Client, string? DeviceName);
-public sealed record TokenPair(string AccessToken, string RefreshToken, DateTimeOffset AccessExpiresAt, Guid SessionId);
+public sealed record TokenPair(string AccessToken, string RefreshToken, DateTimeOffset AccessExpiresAt,
+    Guid SessionId, Guid UserId, DateTimeOffset SessionExpiresAt);
 public sealed record UserProfile(Guid Id, string Email, string DisplayName, bool EmailVerified);
 public sealed record Preferences(string Language = "en", string TimeZone = "UTC", string Theme = "system",
     int FirstDayOfWeek = 1, string DateFormat = "locale", string TimeFormat = "locale", int DefaultReminderMinutes = 60,

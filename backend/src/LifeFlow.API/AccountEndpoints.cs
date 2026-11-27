@@ -81,6 +81,28 @@ public static class AccountEndpoints
         account.MapGet("/settings", (ICurrentUser user, IAccounts accounts, CancellationToken ct) => accounts.GetPreferences(user.Id, ct));
         account.MapPut("/settings", (Preferences input, ICurrentUser user, IAccounts accounts, CancellationToken ct) =>
             accounts.UpdatePreferences(user.Id, input, ct));
+        account.MapPost("/account/export", async (AccountDataRequest input, ICurrentUser user, IAccounts accounts,
+            IAccountData data, CancellationToken ct) =>
+        {
+            if (!await accounts.VerifyPassword(user.Id, input.Password, ct)) return DataPasswordFailure();
+            var archive = CreateTemporaryArchive();
+            try
+            {
+                await data.WriteArchive(archive, ct);
+                archive.Position = 0;
+                return Results.File(archive, "application/octet-stream");
+            }
+            catch
+            {
+                await archive.DisposeAsync();
+                throw;
+            }
+        }).RequireRateLimiting("auth");
+        account.MapPost("/account/delete", async (AccountDataRequest input, IAccountData data, CancellationToken ct) =>
+        {
+            if (input.Confirmation != "delete") throw new RuleViolation("Confirm account deletion.");
+            return await data.Erase(input.Password, ct) ? Results.NoContent() : DataPasswordFailure();
+        }).RequireRateLimiting("auth");
         account.MapGet("/devices", (ICurrentUser user, IAccounts accounts, CancellationToken ct) =>
             accounts.ListSessions(user.Id, user.SessionId, ct));
         account.MapDelete("/devices/{id:guid}", async (Guid id, ICurrentUser user, IAccounts accounts, CancellationToken ct) =>
@@ -95,6 +117,21 @@ public static class AccountEndpoints
         });
     }
 
+    private static IResult DataPasswordFailure() => Results.Problem(statusCode: 403,
+        extensions: new Dictionary<string, object?> { ["code"] = "accountPassword" });
+
+    private static FileStream CreateTemporaryArchive()
+    {
+        var path = Path.Combine(Path.GetTempPath(), $"lifeflow-export-{Guid.NewGuid():N}.zip");
+        var options = new FileStreamOptions
+        {
+            Mode = FileMode.CreateNew, Access = FileAccess.ReadWrite, Share = FileShare.None,
+            Options = FileOptions.Asynchronous | FileOptions.DeleteOnClose
+        };
+        if (!OperatingSystem.IsWindows()) options.UnixCreateMode = UnixFileMode.UserRead | UnixFileMode.UserWrite;
+        return new FileStream(path, options);
+    }
+
     private static bool AllowClient(string? client, HttpContext http, WebOrigins origins) => client switch
     {
         "web" => origins.Allows(http.Request),
@@ -105,11 +142,11 @@ public static class AccountEndpoints
     private static IResult SendTokens(HttpContext http, string client, TokenPair tokens, AuthOptions options)
     {
         if (client == "mobile") return Results.Ok(new SessionResponse(tokens.AccessToken, tokens.AccessExpiresAt,
-            tokens.SessionId, tokens.RefreshToken));
+            tokens.SessionId, tokens.UserId, tokens.SessionExpiresAt, tokens.RefreshToken));
         var cookie = CookieSettings(http);
         cookie.MaxAge = TimeSpan.FromDays(options.SessionDays);
         http.Response.Cookies.Append(RefreshCookie, tokens.RefreshToken, cookie);
-        return Results.Ok(new SessionResponse(tokens.AccessToken, tokens.AccessExpiresAt, tokens.SessionId));
+        return Results.Ok(new SessionResponse(tokens.AccessToken, tokens.AccessExpiresAt, tokens.SessionId, tokens.UserId, tokens.SessionExpiresAt));
     }
 
     private static CookieOptions CookieSettings(HttpContext http) => new()
@@ -119,7 +156,8 @@ public static class AccountEndpoints
             http.Request.Host.Host is not ("localhost" or "127.0.0.1" or "[::1]")
     };
 
-    public sealed record SessionResponse(string AccessToken, DateTimeOffset AccessExpiresAt, Guid SessionId,
+    public sealed record SessionResponse(string AccessToken, DateTimeOffset AccessExpiresAt, Guid SessionId, Guid UserId,
+        DateTimeOffset SessionExpiresAt,
         [property: System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
         string? RefreshToken = null);
     public sealed record RefreshRequest(string Client, string? RefreshToken, Guid? ExpectedSessionId);
@@ -128,4 +166,5 @@ public static class AccountEndpoints
     public sealed record ResetRequest(string Email, string Code, string NewPassword);
     public sealed record ChangePasswordRequest(string CurrentPassword, string NewPassword);
     public sealed record ProfileRequest(string DisplayName);
+    public sealed record AccountDataRequest(string Password, string? Confirmation);
 }

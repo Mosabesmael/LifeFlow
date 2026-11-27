@@ -91,9 +91,17 @@ internal sealed class LibraryService(LifeFlowDbContext db, ICurrentUser user, Ti
             await transaction.CommitAsync(ct);
         }
 
-        await storage.Write(user.Id, entry.Id, validated.Bytes, ct);
-        entry.CompleteUpload(clock.GetUtcNow());
-        await db.SaveChangesAsync(ct);
+        await using (var transaction = await db.Database.BeginTransactionAsync(IsolationLevel.Serializable, ct))
+        {
+            var owner = await db.Database.SqlQuery<Guid>($"""
+                SELECT [Id] AS [Value] FROM [AspNetUsers] WITH (HOLDLOCK) WHERE [Id] = {user.Id}
+                """).SingleOrDefaultAsync(ct);
+            if (owner == Guid.Empty) throw new MissingRecord("Account");
+            await storage.Write(owner, entry.Id, validated.Bytes, ct);
+            entry.CompleteUpload(clock.GetUtcNow());
+            await db.SaveChangesAsync(ct);
+            await transaction.CommitAsync(ct);
+        }
         return Describe(entry);
     }
 

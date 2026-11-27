@@ -48,9 +48,9 @@ public sealed class TaskItem
     public DateTimeOffset? DeletedAt { get; private set; }
     public DateTimeOffset? ArchivedAt { get; private set; }
 
-    public static TaskItem Create(Guid userId, TaskDetails details, DateTimeOffset now)
+    public static TaskItem Create(Guid userId, TaskDetails details, DateTimeOffset now, Guid? id = null)
     {
-        var task = new TaskItem { Id = Guid.CreateVersion7(), UserId = userId, CreatedAt = now.ToUniversalTime() };
+        var task = new TaskItem { Id = id ?? Guid.CreateVersion7(), UserId = userId, CreatedAt = now.ToUniversalTime() };
         task.Update(details, now);
         return task;
     }

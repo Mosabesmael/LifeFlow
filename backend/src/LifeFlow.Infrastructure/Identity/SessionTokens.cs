@@ -22,7 +22,7 @@ public sealed class SessionTokens(AuthOptions options, SymmetricSecurityKey key)
         };
         var token = new JwtSecurityToken(options.Issuer, options.Audience, claims, now.UtcDateTime, expires.UtcDateTime,
             new SigningCredentials(key, SecurityAlgorithms.HmacSha256));
-        return new(new JwtSecurityTokenHandler().WriteToken(token), refresh, expires, session.Id);
+        return new(new JwtSecurityTokenHandler().WriteToken(token), refresh, expires, session.Id, session.UserId, session.ExpiresAt);
     }
 
     public static string NewRefresh() => WebEncoders.Base64UrlEncode(RandomNumberGenerator.GetBytes(48));

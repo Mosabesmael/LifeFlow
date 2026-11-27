@@ -64,7 +64,14 @@ export interface Space extends Required<SpaceWrite> {
 
 export interface Profile { id: string; email: string; displayName: string; emailVerified: boolean }
 export interface Registration { email: string; password: string; displayName: string; language: Language; timeZone: string }
-export interface Session { accessToken: string; refreshToken?: string; accessExpiresAt: string; sessionId: string }
+export interface Session {
+  accessToken: string
+  refreshToken?: string
+  accessExpiresAt: string
+  sessionId: string
+  userId?: string
+  sessionExpiresAt?: string
+}
 export interface Device {
   id: string
   name: string

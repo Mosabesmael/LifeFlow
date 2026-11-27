@@ -1,8 +1,8 @@
 using System.Security.Cryptography;
-using System.Text.Json;
 using LifeFlow.Application;
 using LifeFlow.Domain;
 using LifeFlow.Infrastructure.Persistence;
+using LifeFlow.Infrastructure.Library;
 using Microsoft.AspNetCore.DataProtection;
 using Microsoft.EntityFrameworkCore;
 
@@ -44,7 +44,7 @@ public static class JournalEndpoints
         {
             var rows = await Owned(db, user.Id).AsNoTracking().OrderByDescending(e => e.UpdatedAt).ThenBy(e => e.Id)
                 .Skip((Math.Clamp(page ?? 1, 1, 10000) - 1) * 25).Take(25).ToListAsync(ct);
-            return rows.Select(e => View(e, protection)).ToArray();
+            return rows.Select(e => JournalContent.Read(protection, e)).ToArray();
         });
         entries.MapPost("", (JournalWrite input, ICurrentUser user, LifeFlowDbContext db, IDataProtectionProvider protection,
             TimeProvider clock, CancellationToken ct) => Save(null, input, user, db, protection, clock, ct));
@@ -52,7 +52,7 @@ public static class JournalEndpoints
             TimeProvider clock, CancellationToken ct) => Save(id, input, user, db, protection, clock, ct));
     }
 
-    private static async Task<JournalView> Save(Guid? id, JournalWrite input, ICurrentUser user,
+    private static async Task<JournalContent.JournalEntry> Save(Guid? id, JournalWrite input, ICurrentUser user,
         LifeFlowDbContext db, IDataProtectionProvider protection, TimeProvider clock, CancellationToken ct)
     {
         var title = input.Title?.Trim();
@@ -60,8 +60,7 @@ public static class JournalEndpoints
         if (string.IsNullOrEmpty(title) || title.Length > 200 || string.IsNullOrEmpty(body) || body.Length > 6000 ||
             input.Category is not ("positives" or "negatives" or "notes"))
             throw new RuleViolation("Enter a journal title, category and up to 6000 characters of text.");
-        var encrypted = Content(protection, user.Id).Protect(JsonSerializer.Serialize(new JournalText(title, body),
-            new JsonSerializerOptions { Encoder = System.Text.Encodings.Web.JavaScriptEncoder.UnsafeRelaxedJsonEscaping }));
+        var encrypted = JournalContent.Encrypt(protection, user.Id, title, body);
         var details = new LibraryDetails("Journal entry", encrypted, LibraryFormat.Text, null, input.Category, null,
             null, null, null, LibraryProgress.NotStarted);
         var now = clock.GetUtcNow();
@@ -78,26 +77,15 @@ public static class JournalEndpoints
             db.Add(entry);
         }
         await db.SaveChangesAsync(ct);
-        return View(entry, protection);
+        return JournalContent.Read(protection, entry);
     }
 
     private static IQueryable<LibraryEntry> Owned(LifeFlowDbContext db, Guid owner) =>
         db.Set<LibraryEntry>().Where(e => e.UserId == owner && e.Kind == LibraryKind.Journal && e.DeletedAt == null);
 
-    private static JournalView View(LibraryEntry entry, IDataProtectionProvider protection)
-    {
-        var content = JsonSerializer.Deserialize<JournalText>(Content(protection, entry.UserId).Unprotect(entry.Body!))!;
-        return new(entry.Id, content.Title, content.Body, entry.Tags!, entry.UpdatedAt, entry.Version);
-    }
-
     private static string SessionKey(ICurrentUser user) => $"{user.Id:N}:{user.SessionId:N}";
     private static ITimeLimitedDataProtector Grant(IDataProtectionProvider protection) =>
         protection.CreateProtector("LifeFlow.Journal.Unlock.v1").ToTimeLimitedDataProtector();
-    private static IDataProtector Content(IDataProtectionProvider protection, Guid owner) =>
-        protection.CreateProtector("LifeFlow.Journal.Content.v1", owner.ToString("N"));
-
     public sealed record UnlockJournal(string Password);
     public sealed record JournalWrite(string Title, string Body, string Category, long? Version);
-    public sealed record JournalView(Guid Id, string Title, string Body, string Category, DateTimeOffset UpdatedAt, long Version);
-    private sealed record JournalText(string Title, string Body);
 }

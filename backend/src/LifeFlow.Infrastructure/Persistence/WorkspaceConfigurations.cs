@@ -16,6 +16,8 @@ public sealed class LifeSpaceConfiguration : IEntityTypeConfiguration<LifeSpace>
         b.Property(s => s.Icon).HasMaxLength(32).IsRequired();
         b.Property(s => s.Color).HasMaxLength(7).IsUnicode(false).IsRequired();
         b.Property(s => s.Version).IsConcurrencyToken();
+        b.Property<byte[]>("SyncStamp").HasColumnType("rowversion").IsRowVersion().IsConcurrencyToken(false).IsRequired();
+        b.HasIndex("UserId", "SyncStamp");
         b.HasIndex(s => new { s.UserId, s.IsBuiltIn }).IsUnique().HasFilter("[IsBuiltIn] = 1");
         b.HasIndex(s => new { s.UserId, s.ArchivedAt, s.SortOrder });
         b.HasOne<ApplicationUser>().WithMany().HasForeignKey(s => s.UserId).OnDelete(DeleteBehavior.NoAction);
@@ -34,6 +36,8 @@ public sealed class TaskItemConfiguration : IEntityTypeConfiguration<TaskItem>
         b.Property(t => t.Title).HasMaxLength(200).IsRequired();
         b.Property(t => t.Description).HasMaxLength(4000);
         b.Property(t => t.Version).IsConcurrencyToken();
+        b.Property<byte[]>("SyncStamp").HasColumnType("rowversion").IsRowVersion().IsConcurrencyToken(false).IsRequired();
+        b.HasIndex("UserId", "SyncStamp");
         b.HasIndex(t => new { t.UserId, t.DeletedAt, t.ArchivedAt, t.ScheduledDate });
         b.HasIndex(t => new { t.UserId, t.DueDate, t.Status });
         b.HasOne<ApplicationUser>().WithMany().HasForeignKey(t => t.UserId).OnDelete(DeleteBehavior.NoAction);

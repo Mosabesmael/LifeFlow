@@ -8,7 +8,10 @@
     "./islamic": "./src/islamic.ts",
     "./library": "./src/library.ts",
     "./productivity": "./src/productivity.ts",
-    "./planning": "./src/planning.ts"
+    "./planning": "./src/planning.ts",
+    "./offline": "./src/offline.ts",
+    "./indexed-db": "./src/indexedDb.ts",
+    "./resume-store": "./src/resumeStore.ts"
   },
   "dependencies": {
     "@lifeflow/shared-types": "*"

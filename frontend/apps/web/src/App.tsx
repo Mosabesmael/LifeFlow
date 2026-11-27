@@ -4,6 +4,7 @@ import { useQuery, useQueryClient } from '@tanstack/react-query'
 import { useTranslation } from 'react-i18next'
 import { Bell, CalendarDays, ChartNoAxesColumnIncreasing, FolderOpen, Layers3, LockKeyhole, LogOut, Menu, Plus, Settings2 } from 'lucide-react'
 import { ApiError } from '@lifeflow/api-client'
+import { isConnectionFailure } from '@lifeflow/api-client/offline'
 import { dateInZone, rangeFor, shiftDay } from '@lifeflow/api-client/planning'
 import { api } from './api'
 import { AuthPage } from './AuthPage'
@@ -13,6 +14,7 @@ import { SettingsPage } from './SettingsPage'
 import { CalendarPage } from './CalendarPage'
 import { SketchHome, SketchMonth, SketchQuickAdd, useSketchText } from './SketchHome'
 import { JournalPage } from './JournalPage'
+import { SyncBanner } from './SyncBanner'
 import './Planning.css'
 import './Sketch.css'
 import { Dialog, Loading, Message } from './ui'
@@ -35,6 +37,7 @@ export function App() {
     setSession('checking')
     try { await api.refresh(); setSession('active') }
     catch (error) {
+      if (isConnectionFailure(error) && await api.resumeOffline()) { setSession('active'); return }
       if (!(error instanceof ApiError && error.status === 401)) setStartupError(error)
       setSession('guest')
     }
@@ -107,6 +110,7 @@ function Workspace({ leave }: { leave: () => void }) {
   }
 
   return <div className="sketch-workspace">
+    <a className="skip-content" href="#workspace-main">{t('skipContent')}</a>
     <header className="sketch-header">
       <Link className="sketch-brand" to="/today">LifeFlow</Link>
       <div className="row-actions">
@@ -119,8 +123,9 @@ function Workspace({ leave }: { leave: () => void }) {
     <nav className="sketch-tabs" aria-label={t('workspace')}>
       {tabs.map(({ to, label, Icon }) => <NavLink key={to} to={to}><Icon size={18} />{label}</NavLink>)}
     </nav>
-      <main className="workspace-content">
+      <main className="workspace-content" id="workspace-main" tabIndex={-1}>
         <Message error={logoutError} />
+        <SyncBanner />
         <Suspense fallback={<Loading />}><Routes>
           <Route path="/today" element={<SketchHome zone={zone} />} />
           <Route path="/inbox" element={<TasksPage key="inbox" baseView="inbox" />} />

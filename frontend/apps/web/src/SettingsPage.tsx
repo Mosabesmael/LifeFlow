@@ -7,6 +7,7 @@ import { weekDays } from '@lifeflow/localization'
 import type { Preferences, Profile } from '@lifeflow/shared-types'
 import { api } from './api'
 import { Loading, Message } from './ui'
+import { AccountDataPanel } from './AccountDataPanel'
 
 export function SettingsPage({ leave }: { leave: () => void }) {
   const { t, i18n } = useTranslation()
@@ -30,6 +31,7 @@ export function SettingsPage({ leave }: { leave: () => void }) {
       {(prefs.isPending || profile.isPending) && <Loading />}
       <Message error={profile.error || prefs.error} />
       <PasswordForm leave={leave} />
+      <AccountDataPanel leave={leave} />
       <section className="panel settings-panel">
         <h2><MonitorSmartphone size={20} />{t('devices')}</h2>
         {devices.isPending && <Loading />}

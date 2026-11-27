@@ -28,19 +28,19 @@ public sealed class WorkspaceService(IWorkspaceStore store, ICurrentUser user, T
 
     public async Task<TaskView> GetTask(Guid id, CancellationToken ct) => View(await RequireTask(id, ct));
 
-    public Task<SpaceView> SaveSpace(Guid? id, SpaceWrite input, CancellationToken ct) => store.Write(async () =>
+    public Task<SpaceView> SaveSpace(Guid? id, SpaceWrite input, CancellationToken ct, Guid? createId = null) => store.Write(async () =>
     {
         var current = id is { } target ? await RequireSpace(target, ct) : null;
         if (current is not null) CheckVersion(current.Version, input.Version);
         if (current?.ParentId != input.ParentId)
         {
             var spaces = await store.LoadSpaces(user.Id, ct);
-            WorkspaceHierarchy.CheckSpaceParent(spaces, id, input.ParentId, options.MaxSpaceDepth);
+            WorkspaceHierarchy.CheckSpaceParent(spaces, id ?? createId, input.ParentId, options.MaxSpaceDepth);
         }
         var now = clock.GetUtcNow();
         if (current is null)
         {
-            current = LifeSpace.Create(user.Id, input.Details, now);
+            current = LifeSpace.Create(user.Id, input.Details, now, createId);
             store.Add(current);
         }
         else
@@ -64,7 +64,7 @@ public sealed class WorkspaceService(IWorkspaceStore store, ICurrentUser user, T
         return View(space);
     }, ct);
 
-    public Task<TaskView> SaveTask(Guid? id, TaskWrite input, CancellationToken ct) => store.Write(async () =>
+    public Task<TaskView> SaveTask(Guid? id, TaskWrite input, CancellationToken ct, Guid? createId = null) => store.Write(async () =>
     {
         var current = id is { } target ? await RequireTask(target, ct) : null;
         if (current is not null) CheckVersion(current.Version, input.Version);
@@ -75,7 +75,7 @@ public sealed class WorkspaceService(IWorkspaceStore store, ICurrentUser user, T
                 throw new RuleViolation("Tasks cannot be assigned to an archived space.");
         }
         if (input.ParentTaskId.HasValue && input.ParentTaskId != current?.ParentTaskId)
-            await CheckTaskParent(id, input.ParentTaskId, ct);
+            await CheckTaskParent(id ?? createId, input.ParentTaskId, ct);
         if (input.ProjectId is { } projectId && input.ProjectId != current?.ProjectId &&
             !await store.HasProject(user.Id, projectId, ct)) throw new MissingRecord("Project");
         if (input.GoalId is { } goalId && input.GoalId != current?.GoalId &&
@@ -84,7 +84,7 @@ public sealed class WorkspaceService(IWorkspaceStore store, ICurrentUser user, T
         var now = clock.GetUtcNow();
         if (current is null)
         {
-            current = TaskItem.Create(user.Id, input.Details, now);
+            current = TaskItem.Create(user.Id, input.Details, now, createId);
             store.Add(current);
         }
         else
@@ -135,12 +135,12 @@ public sealed class WorkspaceService(IWorkspaceStore store, ICurrentUser user, T
             throw new RuleViolation("Choose a valid page and a page size between 1 and 100.");
     }
 
-    private static SpaceView View(LifeSpace s) => new(s.Id, s.Name, s.Icon, s.Color, s.ParentId, s.SortOrder,
+    public static SpaceView View(LifeSpace s) => new(s.Id, s.Name, s.Icon, s.Color, s.ParentId, s.SortOrder,
         s.IsBuiltIn, s.Version, s.ArchivedAt);
 
-    private static TaskView View(TaskItem t) => new(t.Id, t.SpaceId, t.ParentTaskId, t.Title, t.Description, t.Status,
+    public static TaskView View(TaskItem t) => new(t.Id, t.SpaceId, t.ParentTaskId, t.Title, t.Description, t.Status,
         t.Priority, t.ScheduledDate, t.StartAt, t.EndAt, t.DueDate, t.EstimatedDuration, t.SortOrder, t.Version,
         t.CreatedAt, t.UpdatedAt, t.CompletedAt, t.DeletedAt, t.ArchivedAt, t.ProjectId, t.GoalId, t.ActualDuration);
 }
 
-public sealed record WorkspaceOptions(int MaxSpaceDepth);
+public sealed record WorkspaceOptions(int MaxSpaceDepth, Guid SyncEpoch = default);

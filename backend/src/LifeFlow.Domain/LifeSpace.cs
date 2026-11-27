@@ -24,9 +24,9 @@ public sealed class LifeSpace
     public DateTimeOffset UpdatedAt { get; private set; }
     public DateTimeOffset? ArchivedAt { get; private set; }
 
-    public static LifeSpace Create(Guid userId, SpaceDetails details, DateTimeOffset now)
+    public static LifeSpace Create(Guid userId, SpaceDetails details, DateTimeOffset now, Guid? id = null)
     {
-        var space = new LifeSpace { Id = Guid.CreateVersion7(), UserId = userId, CreatedAt = now.ToUniversalTime() };
+        var space = new LifeSpace { Id = id ?? Guid.CreateVersion7(), UserId = userId, CreatedAt = now.ToUniversalTime() };
         space.Update(details, now);
         return space;
     }

@@ -6,15 +6,21 @@ import { SafeAreaProvider, SafeAreaView } from 'react-native-safe-area-context'
 import { QueryClient, QueryClientProvider, useQuery, useQueryClient } from '@tanstack/react-query'
 import { useTranslation } from 'react-i18next'
 import { ApiError } from '@lifeflow/api-client'
+import { isConnectionFailure } from '@lifeflow/api-client/offline'
 import { planningText } from '@lifeflow/localization/planning'
 import { api } from '../src/api'
 import '../src/i18n'
 import { AuthScreen } from '../src/AuthScreen'
 import { Button, Busy, Label, Notice, Palette, SessionExit, Sheet, darkPalette, lightPalette, styles, useDirection } from '../src/ui'
 import { TaskSheet } from '../src/TasksScreen'
+import { SyncNotice } from '../src/SyncNotice'
+import { IncomingShare } from '../src/IncomingShare'
 
 const client = new QueryClient({
-  defaultOptions: { queries: { retry: (attempt, error) => attempt === 0 && (!(error instanceof ApiError) || error.status >= 500) } }
+  defaultOptions: {
+    queries: { networkMode: 'always', retry: (attempt, error) => attempt === 0 && (!(error instanceof ApiError) || error.status >= 500) },
+    mutations: { networkMode: 'always' }
+  }
 })
 const nav = [
   { path: '/', label: 'today' }, { path: '/inbox', label: 'inbox' },
@@ -47,6 +53,7 @@ function SessionLayout() {
     setSession('loading')
     try { await api.refresh(); setSession('active') }
     catch (problem) {
+      if (isConnectionFailure(problem) && await api.resumeOffline()) { setSession('active'); return }
       if (!(problem instanceof ApiError && problem.status === 401)) setError(problem)
       setSession('guest')
     }
@@ -80,10 +87,12 @@ function SessionLayout() {
             <Button title="+" secondary action={() => setQuickTypes(true)} label={s.quickTypes} />
           </View>
         </View>
+        <SyncNotice />
+        <IncomingShare />
         <View style={{ flex: 1 }}><Slot /></View>
         <View style={[styles.row, { paddingHorizontal: 9, paddingVertical: 8, borderTopWidth: 1, borderColor: palette.border }]}>
           {nav.map(item => <View key={item.path} style={{ flex: 1 }}><Button title={t(item.label)} secondary={path !== item.path}
-            action={() => router.replace(item.path)} /></View>)}
+            selected={path === item.path} action={() => router.replace(item.path)} /></View>)}
         </View>
       </>}
       {session === 'active' && quick && <TaskSheet close={() => setQuick(false)} saved={() => {

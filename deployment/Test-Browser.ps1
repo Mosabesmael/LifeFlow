@@ -1,6 +1,7 @@
 param(
     [switch]$IncludeExpo,
-    [switch]$UseEdge
+    [switch]$UseEdge,
+    [switch]$ProductionWeb
 )
 
 $ErrorActionPreference = 'Stop'
@@ -13,7 +14,7 @@ $database = "LifeFlowBrowserTests_$testId"
 $tempRoot = [IO.Path]::GetFullPath([IO.Path]::GetTempPath())
 $artifacts = [IO.Path]::GetFullPath((Join-Path $tempRoot "LifeFlowBrowserTests_$testId"))
 $variables = @('ASPNETCORE_ENVIRONMENT', 'ASPNETCORE_URLS', 'ConnectionStrings__LifeFlow',
-    'Email__DevelopmentMailbox', 'LIFEFLOW_E2E_MAIL', 'LIFEFLOW_E2E_EXPO', 'LIFEFLOW_E2E_EDGE', 'CI')
+    'Email__DevelopmentMailbox', 'LIFEFLOW_E2E_MAIL', 'LIFEFLOW_E2E_EXPO', 'LIFEFLOW_E2E_EDGE', 'LIFEFLOW_E2E_RELEASE', 'CI')
 $original = @{}
 foreach ($key in $variables) { $original[$key] = [Environment]::GetEnvironmentVariable($key) }
 $process = $null
@@ -33,6 +34,7 @@ try {
     $env:LIFEFLOW_E2E_MAIL = $env:Email__DevelopmentMailbox
     $env:LIFEFLOW_E2E_EXPO = if ($IncludeExpo) { '1' } else { '0' }
     $env:LIFEFLOW_E2E_EDGE = if ($UseEdge) { '1' } else { '0' }
+    $env:LIFEFLOW_E2E_RELEASE = if ($ProductionWeb) { '1' } else { '0' }
     $env:CI = '1'
     New-Item -ItemType Directory -Path $artifacts | Out-Null
 

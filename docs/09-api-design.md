@@ -10,6 +10,10 @@ Mobile sends refresh credentials in the refresh request body and stores returned
 
 Task and space updates include the current `version`. Task deletion takes the version in the query string. Archive and restore operations take it in a JSON request body. Use the `view` filter for Today, Upcoming, Overdue, Unscheduled, Completed, Archived and Trash. Inbox is the space-free task collection. Once signed in, clients include the expected session ID during refresh and logout to protect the boundary between sessions.
 
+Authenticated clients pull task and space changes from `GET /api/v1/sync` with an optional opaque `cursor`. Push one queued operation at a time to `POST /api/v1/sync/operations`. Include `operationId`, `entityId`, `kind`, and the applicable task or space payload or version. The response contains the applied record. A version conflict returns HTTP 409 and the account's current record.
+
+`POST /api/v1/account/export` takes the current `password` and returns ZIP bytes as `application/octet-stream`. Clients save the archive as `LifeFlow-data.zip`. `POST /api/v1/account/delete` takes the current password and `confirmation: "delete"`, then revokes sessions and erases account records. These routes require authentication and share the authentication rate limit.
+
 ## Phase 2 route groups
 
 - `/calendar` provides a bounded date-range projection, drag/reschedule writes, recurrence controls, daily and weekly plans and templates. `/events` writes event occurrences.

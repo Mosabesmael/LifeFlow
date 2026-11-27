@@ -43,6 +43,7 @@ public static class DependencyInjection
         services.AddScoped<IAccounts, Accounts>();
         services.AddScoped<IWorkspaceStore, WorkspaceStore>();
         services.AddScoped<WorkspaceService>();
+        services.AddScoped<IWorkspaceSync, WorkspaceSync>();
 
         services.AddAuthentication(JwtBearerDefaults.AuthenticationScheme).AddJwtBearer(bearer =>
         {

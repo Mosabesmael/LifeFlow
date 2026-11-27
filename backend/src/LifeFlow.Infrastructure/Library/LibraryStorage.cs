@@ -44,6 +44,8 @@ public static class LibraryRegistration
 
         services.AddDataProtection();
         services.AddScoped<LibraryService>();
+        services.AddScoped<AccountFileCleanup>();
+        services.AddScoped<IAccountData, LifeFlow.Infrastructure.Persistence.AccountData>();
         services.AddScoped<ILibraryService>(provider => provider.GetRequiredService<LibraryService>());
         services.AddHostedService<LibraryStorageCleanup>();
         return services;
@@ -205,6 +207,7 @@ internal sealed class LibraryStorageCleanup(IServiceScopeFactory scopes, ILogger
             try
             {
                 await using var scope = scopes.CreateAsyncScope();
+                await scope.ServiceProvider.GetRequiredService<AccountFileCleanup>().Drain(null, stoppingToken);
                 await scope.ServiceProvider.GetRequiredService<LibraryService>().CleanStorage(stoppingToken);
             }
             catch (Exception) when (!stoppingToken.IsCancellationRequested)

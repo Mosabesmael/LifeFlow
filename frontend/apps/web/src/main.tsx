@@ -13,7 +13,8 @@ import { App } from './App'
 
 const queryClient = new QueryClient({
   defaultOptions: {
-    queries: { retry: (attempt, error) => attempt === 0 && (!(error instanceof ApiError) || error.status >= 500) }
+    queries: { networkMode: 'always', retry: (attempt, error) => attempt === 0 && (!(error instanceof ApiError) || error.status >= 500) },
+    mutations: { networkMode: 'always' }
   }
 })
 createRoot(document.getElementById('root')!).render(
@@ -21,3 +22,7 @@ createRoot(document.getElementById('root')!).render(
     <BrowserRouter><App /></BrowserRouter>
   </QueryClientProvider>
 )
+
+if (import.meta.env.PROD && 'serviceWorker' in navigator) {
+  void navigator.serviceWorker.register('/lifeflow-sw.js').catch(() => undefined)
+}

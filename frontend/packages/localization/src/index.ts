@@ -41,6 +41,20 @@ export const en = {
   invalidAccount: 'Check your account details and password.', conflict: 'This item changed. Reload it and try again.',
   notFound: 'This item is unavailable.', genericError: 'Something went wrong. Try again.',
   networkError: 'LifeFlow could not reach the server. Check your connection and try again.',
+  offlineWorkspace: 'Offline. Task and section changes will sync when you reconnect.',
+  pendingChanges: 'Changes waiting to sync: {{count}}',
+  syncDraft: 'Your change: {{name}}',
+  syncServer: 'On the server: {{name}}',
+  syncKeep: 'Retry my change',
+  syncDiscard: 'Discard my change',
+  accountData: 'Your data',
+  accountPassword: 'Check your current password and try again.',
+  exportAccount: 'Download my data',
+  exportAccountDetails: 'The download includes data already synced to LifeFlow.',
+  deleteAccount: 'Delete my account',
+  deleteAccountDetails: 'This permanently deletes your account and personal data, including unsynced changes on this device, and signs out all devices.',
+  shareToInbox: 'Save shared text to Inbox',
+  skipContent: 'Skip to content',
   verifyEmailError: 'Verify your email address before signing in.', tooManyRequests: 'Please wait a minute and try again.',
   todayDescription: 'Tasks planned or due today.', inboxDescription: 'Tasks you’ve captured without a space.',
   spacesDescription: 'Organize tasks around the areas of your life.', allDescription: 'Find and organize your tasks.',
@@ -91,6 +105,20 @@ export const ar: Record<keyof typeof en, string> = {
   invalidAccount: 'راجع بيانات حسابك وكلمة المرور.', conflict: 'تم تعديل هذا العنصر. أعد تحميله وحاول مجددًا.',
   notFound: 'هذا العنصر غير متاح.', genericError: 'حدث خطأ. حاول مجددًا.',
   networkError: 'تعذر الاتصال بخادم LifeFlow. تحقق من اتصالك وحاول مجددًا.',
+  offlineWorkspace: 'أنت غير متصل. ستتزامن تغييرات المهام والأقسام عند عودة الاتصال.',
+  pendingChanges: 'تغييرات بانتظار المزامنة: {{count}}',
+  syncDraft: 'تغييرك: {{name}}',
+  syncServer: 'على الخادم: {{name}}',
+  syncKeep: 'إعادة محاولة تطبيق تغييري',
+  syncDiscard: 'تجاهل تغييري',
+  accountData: 'بياناتك',
+  accountPassword: 'تحقق من كلمة المرور الحالية وحاول مجددًا.',
+  exportAccount: 'تنزيل بياناتي',
+  exportAccountDetails: 'يتضمن التنزيل البيانات التي تمت مزامنتها مع LifeFlow.',
+  deleteAccount: 'حذف حسابي',
+  deleteAccountDetails: 'يؤدي هذا إلى حذف حسابك وبياناتك نهائيًا، بما فيها التغييرات غير المتزامنة على هذا الجهاز، وتسجيل خروجك من كل الأجهزة.',
+  shareToInbox: 'حفظ النص المشترك في الوارد',
+  skipContent: 'انتقل إلى المحتوى',
   verifyEmailError: 'يرجى تأكيد بريدك الإلكتروني قبل تسجيل الدخول.', tooManyRequests: 'انتظر دقيقة ثم حاول مجددًا.',
   todayDescription: 'المهام المجدولة أو المطلوبة اليوم.', inboxDescription: 'المهام التي حفظتها من غير تحديد مساحة.',
   spacesDescription: 'نظّم مهامك حسب مجالات حياتك.', allDescription: 'ابحث عن مهامك ونظّمها.',
@@ -112,6 +140,7 @@ export function errorKey(error: unknown) {
   if (typeof error !== 'object' || !error || !('status' in error)) return 'genericError'
   if ('code' in error && error.code === 'verifyEmail') return 'verifyEmailError'
   if ('code' in error && error.code === 'invalidAccount') return 'invalidAccount'
+  if ('code' in error && error.code === 'accountPassword') return 'accountPassword'
   switch (error.status) {
     case 400: return 'invalidInput'
     case 401: return 'invalidCredentials'

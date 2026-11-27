@@ -78,3 +78,28 @@ The responsive web home now follows the supplied sketch with a cool blue palette
 ### Next phase
 
 Phase 3 continues with offline operations and synchronization, cross-platform UX and accessibility, account export and deletion, operational readiness and controlled beta release.
+
+## Phase 3 · Complete experience and beta release
+
+Local implementation and verification continued on 2026-11-27.
+
+### Delivered
+
+- Tasks and Life Spaces work offline with account-scoped snapshots and pending changes in IndexedDB on supported browsers and encrypted SQLite configured for installed native builds. Reopening a recently verified workspace works during an interruption. Conflicts preserve drafts for review.
+- The synchronization API applies mutations and records receipts atomically. Incremental pulls carry SQL row versions, task tombstones, and a recovery epoch.
+- Account settings expose password-confirmed ZIP export and permanent account deletion. Export includes readable journal entries and attachments. Deletion revokes all sessions and queues attachment erasure for durable retries.
+- The web build includes an offline application shell, keyboard skip navigation, and RTL layout fixes. Expo adds accessible selected tabs, native share-to-Inbox configuration, and internal beta profiles.
+
+### Database and release verification
+
+- The incremental migrations are `20261126214200_WorkspaceSynchronization` and `20261126215122_AccountDataErasure`.
+- A dedicated Phase 2 database was seeded and upgraded. SQL Server verified the backup checksum and restored into a new test database. The original task, owner, and optimistic version survived both checks.
+- The Release .NET suite passed 36 tests, including 17 SQL Server integration tests with no skips. EF Core reported no pending model changes and generated an idempotent migration script.
+- The API published in Release. TypeScript checks on both clients and all 16 Vitest tests passed. The web production build and Expo exports for Android, iOS, and web succeeded. Expo validated dependencies using its bundled SDK version map after the online versions endpoint was unreachable.
+- Both Playwright tests passed against the live API and a dedicated migrated SQL Server database. The production web test covered offline reload, reconnect synchronization, ZIP download, Arabic RTL, and dark mode. The Expo browser test covered sign-in, task capture, and calendar. The API published OpenAPI 3.1.1 with 93 paths.
+- Expo's prebuild configuration validation confirmed the iOS share extension and disabled Android backup.
+- NuGet and npm reported no known vulnerabilities for the audited dependency graphs.
+
+### Beta release gates
+
+The [deployment guide](15-deployment-guide.md) covers internal builds, backups, and staged release checks. Signed Android and iOS builds, installed-device checks for SQLite and share extensions, staging SMTP, push and object-storage checks, the production malware-scanning integration, and tester distribution remain pending. A separate production recovery drill needs the private bucket and Data Protection key ring.

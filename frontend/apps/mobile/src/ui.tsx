@@ -27,11 +27,11 @@ export function Label({ children, kind = 'normal' }: { children: ReactNode; kind
     style={[styles[kind], { color: kind === 'muted' ? palette.muted : palette.ink, writingDirection: direction }]}>{children}</Text>
 }
 
-export function Button({ title, action, secondary, disabled, label }: {
-  title: string; action: () => void; secondary?: boolean; disabled?: boolean; label?: string
+export function Button({ title, action, secondary, disabled, label, selected }: {
+  title: string; action: () => void; secondary?: boolean; disabled?: boolean; label?: string; selected?: boolean
 }) {
   const p = useContext(Palette)
-  return <Pressable accessibilityRole="button" accessibilityLabel={label} disabled={disabled} onPress={action}
+  return <Pressable accessibilityRole="button" accessibilityLabel={label} accessibilityState={{ disabled, selected }} disabled={disabled} onPress={action}
     style={({ pressed }) => [styles.button, { backgroundColor: secondary ? p.paper : p.primary,
       borderColor: secondary ? p.border : p.primary, opacity: disabled ? .55 : pressed ? .8 : 1 }]}>
     <Text style={{ fontSize: 15, fontWeight: '600', color: secondary ? p.ink : p.button }}>{title}</Text>
